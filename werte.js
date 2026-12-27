@@ -161,6 +161,6 @@ const Werte = (() => {
     document.querySelectorAll('[data-bereich]').forEach(b => b.onclick = () => { bereich = b.dataset.bereich; $('werteDatum').value = heute(); laden(); });
     $('werteDatum').onchange = laden;
   }
-  return { starten, zeigen: () => { $('werteDatum').value = heute(); laden(); }, neuLaden: laden };
+  return { BEREICHE, starten, zeigen: () => { $('werteDatum').value = heute(); laden(); }, neuLaden: laden };
 })();
 Werte.starten();

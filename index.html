@@ -111,6 +111,20 @@
 
 <section id="v-sicherung" hidden>
   <div class="karte">
+    <h2>Arztbericht</h2>
+    <p>Eine A4-Seite als PDF. Zum Drucken im Teilen-Menü „Drucken“ wählen.</p>
+    <div class="wahl">
+      <button type="button" data-bericht="30" aria-pressed="true">30 Tage</button><button type="button" data-bericht="90" aria-pressed="false">90 Tage</button>
+    </div>
+    <button type="button" id="berichtKnopf" class="haupt breit">Bericht erstellen</button>
+  </div>
+  <div class="karte">
+    <h2>Tabellen (CSV)</h2>
+    <p>Alle Daten für Excel oder Numbers.</p>
+    <button type="button" id="csvKnopf" class="zweit breit">Tabellen exportieren</button>
+    <p id="exportMeldung" role="status"></p>
+  </div>
+  <div class="karte">
     <h2>Sicherung erstellen</h2>
     <p>Speichert alle Einträge in eine Datei. Lege sie in der App „Dateien“ ab.</p>
     <p id="letzteSicherung" class="leise"></p>
@@ -152,5 +166,6 @@
 <script src="app.js"></script>
 <script src="werte.js"></script>
 <script src="auswertung.js"></script>
+<script src="export.js"></script>
 </body>
 </html>
