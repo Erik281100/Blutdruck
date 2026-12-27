@@ -12,7 +12,7 @@ main{padding:0 12px;max-width:560px;margin:0 auto}
 .leise{color:var(--leise);font-size:15px;margin:6px 0}
 .info{background:var(--karte);border-left:5px solid var(--akzent);padding:10px}
 input,button,.knopf{font:inherit;color:inherit}
-input[type=datetime-local]{display:block;width:100%;min-width:0;min-height:48px;margin:4px 0 10px;border:1px solid var(--rand);border-radius:10px;background:var(--karte);padding:0 10px;-webkit-appearance:none;appearance:none}
+input[type=datetime-local],input[type=date]{display:block;width:100%;min-width:0;min-height:48px;margin:4px 0 10px;border:1px solid var(--rand);border-radius:10px;background:var(--karte);padding:0 10px;-webkit-appearance:none;appearance:none}
 .werte{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .werte label{font-size:15px;color:var(--leise);text-align:center}
 .zahl{display:block;width:100%;height:64px;font-size:30px;text-align:center;border:2px solid var(--rand);border-radius:12px;background:var(--karte);color:var(--text)}
@@ -46,3 +46,11 @@ textarea{display:block;width:100%;font:inherit;color:var(--text);background:var(
 .unklar{outline:3px solid #e8890c!important;outline-offset:2px;border-radius:12px}
 #diktatErgebnis ul{list-style:disc;padding-left:20px}
 #diktatErgebnis li{background:none;padding:0;margin:4px 0}
+.eingabe{display:block;width:100%;min-height:48px;font:inherit;color:var(--text);background:var(--karte);border:2px solid var(--rand);border-radius:12px;padding:8px 10px}
+.mehrfach{flex-wrap:wrap}
+.mehrfach button{flex:1 1 30%}
+.stand{font-weight:600;margin:6px 0 0}
+li.zeile{display:flex;gap:8px;padding:8px}
+li.zeile button:first-child{flex:1;text-align:left}
+nav button{padding:0 2px;font-size:15px}
+#werteFelder .feld+.feld h2{margin-top:18px}

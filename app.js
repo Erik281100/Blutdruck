@@ -1,8 +1,8 @@
 'use strict';
-const VERSION = '2.1 (Schritt 2)';
+const VERSION = '3.0 (Schritt 3)';
 // Regel für Updates: Datenbankname und Speicher nie umbenennen oder löschen, nur ergänzen.
 const DB_NAME = 'blutdruck-app';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 const FAKTOREN = [['kaffee','Kaffee'],['nikotin','Nikotin'],['essen','Essen'],['bewegung','Bewegung'],['aerger','Ärger oder Telefonat']];
 const ZAHLEN = ['s1','d1','p1','s2','d2','p2'];
@@ -24,6 +24,7 @@ function db() {
     const r = indexedDB.open(DB_NAME, DB_VERSION);
     r.onupgradeneeded = () => {
       if (!r.result.objectStoreNames.contains('messungen')) r.result.createObjectStore('messungen', { keyPath: 'id' });
+      if (!r.result.objectStoreNames.contains('werte')) r.result.createObjectStore('werte', { keyPath: 'id' });
     };
     r.onsuccess = () => {
       r.result.onversionchange = () => { r.result.close(); dbVersprechen = null; };
@@ -33,11 +34,11 @@ function db() {
     r.onerror = () => { dbVersprechen = null; fehler(r.error); };
   });
 }
-async function tx(art, arbeit) {
+async function tx(art, arbeit, lager = 'messungen') {
   const d = await db();
   return new Promise((ok, fehler) => {
-    const t = d.transaction('messungen', art);
-    const r = arbeit(t.objectStore('messungen'));
+    const t = d.transaction(lager, art);
+    const r = arbeit(t.objectStore(lager));
     t.oncomplete = () => ok(r && r.result);
     t.onerror = t.onabort = () => fehler(t.error);
   });
@@ -316,16 +317,16 @@ function sicherungsInfo() {
   $('letzteSicherung').textContent = t ? 'Letzte Sicherung: ' + new Date(Number(t)).toLocaleDateString('de-DE') : 'Noch keine Sicherung erstellt.';
 }
 async function erinnerungPruefen() {
-  const eintraege = await alle();
+  const eintraege = [...await alle(), ...await tx('readonly', s => s.getAll(), 'werte')];
   const t = Number(localStorage.getItem('bd-gesichert') || 0);
-  const erster = Math.min(...eintraege.map(e => Date.parse(e.erstellt) || Date.now()));
+  const erster = Math.min(...eintraege.map(e => Date.parse(e.erstellt || e.geaendert) || Date.now()));
   const faellig = eintraege.length > 0 && Date.now() - (t || erster) > 7 * 864e5;
   $('erinnerung').hidden = !faellig || !$('v-sicherung').hidden;
 }
 
 let sicherungsDatei = null;
 async function sicherungVorbereiten() {
-  const inhalt = JSON.stringify({ app: 'blutdruck-app', format: 1, erstellt: new Date().toISOString(), messungen: await alle() }, null, 1);
+  const inhalt = JSON.stringify({ app: 'blutdruck-app', format: 1, erstellt: new Date().toISOString(), messungen: await alle(), werte: await tx('readonly', s => s.getAll(), 'werte') }, null, 1);
   sicherungsDatei = new File([inhalt], `blutdruck-sicherung-${jetzt().slice(0, 10)}.json`, { type: 'application/json' });
 }
 function sichern() {
@@ -346,6 +347,9 @@ function sichern() {
 const gueltigerEintrag = e => e && typeof e.id === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(e.zeit) &&
   Array.isArray(e.messungen) && e.messungen.length > 0 && e.messungen.every(m => m && Number.isFinite(m.sys) && Number.isFinite(m.dia));
 
+const gueltigerWert = w => w && typeof w.werte === 'object' && w.werte !== null &&
+  (w.id === 'einmalig' ? w.art === 'einmalig' : /^(tag|woche):\d{4}-\d\d-\d\d$/.test(w.id) && w.id === w.art + ':' + w.datum);
+
 async function wiederherstellen(ev) {
   const datei = ev.target.files[0];
   ev.target.value = '';
@@ -363,6 +367,16 @@ async function wiederherstellen(ev) {
       else if ((e.geaendert || '') > (alt.geaendert || '')) { aktualisiert++; schreiben.push(e); }
     }
     await tx('readwrite', s => { schreiben.forEach(e => s.put(e)); });
+    // Tages-, Wochen- und einmalige Werte (in älteren Sicherungen nicht enthalten)
+    const da = new Map((await tx('readonly', s => s.getAll(), 'werte')).map(w => [w.id, w]));
+    const holen = [];
+    for (const w of Array.isArray(d.werte) ? d.werte : []) {
+      if (!gueltigerWert(w)) { uebersprungen++; continue; }
+      const alt = da.get(w.id);
+      if (!alt) { neu++; holen.push(w); }
+      else if ((w.geaendert || '') > (alt.geaendert || '')) { aktualisiert++; holen.push(w); }
+    }
+    await tx('readwrite', s => { holen.forEach(w => s.put(w)); }, 'werte');
     $('wiederMeldung').textContent = `Fertig: ${neu} neu, ${aktualisiert} aktualisiert.` + (uebersprungen ? ` ${uebersprungen} unlesbar.` : '');
     await sicherungVorbereiten();
   } catch (f) {
@@ -371,12 +385,13 @@ async function wiederherstellen(ev) {
 }
 
 /* ---------- Ansichten ---------- */
-const TITEL = { neu: 'Neue Messung', liste: 'Einträge', sicherung: 'Sicherung' };
+const TITEL = { neu: 'Neue Messung', werte: 'Tag und Woche', liste: 'Einträge', sicherung: 'Sicherung' };
 function zeige(v) {
   for (const n of Object.keys(TITEL)) $('v-' + n).hidden = n !== v;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   $('titel').textContent = v === 'neu' && bearbeiten ? 'Eintrag bearbeiten' : TITEL[v];
   if (v === 'liste') listeZeigen();
+  if (v === 'werte') Werte.zeigen();
   if (v === 'sicherung') { sicherungsInfo(); sicherungVorbereiten(); $('wiederMeldung').textContent = ''; }
   scrollTo(0, 0);
   erinnerungPruefen();

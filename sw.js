@@ -1,6 +1,6 @@
 // Offline-Nutzung. Bei jeder neuen Version die Nummer erhöhen. Gespeicherte Messungen bleiben davon unberührt.
-const CACHE = 'blutdruck-v3';
-const DATEIEN = ['./', 'index.html', 'style.css', 'app.js', 'diktat.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'blutdruck-v4';
+const DATEIEN = ['./', 'index.html', 'style.css', 'app.js', 'werte.js', 'diktat.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

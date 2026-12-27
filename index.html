@@ -80,6 +80,22 @@
   </form>
 </section>
 
+<section id="v-werte" hidden>
+  <div class="karte">
+    <div class="wahl">
+      <button type="button" data-bereich="tag">Tag</button><button type="button" data-bereich="woche">Woche</button><button type="button" data-bereich="einmalig">Einmalig</button>
+    </div>
+    <p id="werteInfo" class="leise"></p>
+    <label id="datumZeile">Datum <input type="date" id="werteDatum"></label>
+    <p id="werteStatus" class="stand" role="status"></p>
+  </div>
+  <div class="karte">
+    <div id="werteFelder"></div>
+    <div id="werteWarnung" class="warnung" role="alert" hidden></div>
+  </div>
+  <ul id="werteListe"></ul>
+</section>
+
 <section id="v-liste" hidden>
   <ul id="liste"></ul>
 </section>
@@ -111,6 +127,7 @@
 
 <nav>
   <button type="button" data-v="neu">Messen</button>
+  <button type="button" data-v="werte">Tag/Woche</button>
   <button type="button" data-v="liste">Einträge</button>
   <button type="button" data-v="sicherung">Sicherung</button>
 </nav>
@@ -123,5 +140,6 @@
 
 <script src="diktat.js"></script>
 <script src="app.js"></script>
+<script src="werte.js"></script>
 </body>
 </html>
