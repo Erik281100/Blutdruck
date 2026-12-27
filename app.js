@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.0 (Schritt 1)';
+const VERSION = '2.0 (Schritt 2)';
 // Regel für Updates: Datenbankname und Speicher nie umbenennen oder löschen, nur ergänzen.
 const DB_NAME = 'blutdruck-app';
 const DB_VERSION = 1;
@@ -114,6 +114,7 @@ function formularLeeren() {
   setzeWahl('tageszeit', tageszeitAus($('zeit').value));
   $('bearbeitenHinweis').hidden = true;
   $('speichern').textContent = 'Speichern';
+  diktatLeeren();
   anzeigenLive();
 }
 
@@ -167,7 +168,13 @@ async function speichernAblauf() {
   const messungen = lesen();
   if (!messungen.length) return meldung('Bitte mindestens eine Messung eintragen.');
   for (const m of messungen) {
-    if (m.sys == null || m.dia == null || m.puls == null) return meldung(`${m.nr}. Messung: Bitte Oben, Unten und Puls ausfüllen.`);
+    if (m.sys == null || m.dia == null || (m.nr === 1 && m.puls == null)) return meldung(m.nr === 1 ? '1. Messung: Bitte Oben, Unten und Puls ausfüllen.' : '2. Messung: Bitte Oben und Unten ausfüllen.');
+  }
+  if (messungen.some(m => m.nr === 1) === false && messungen[0].puls == null) return meldung('Bitte den Puls ausfüllen.');
+  if ($('diktat').value.trim() && !diktatUebernommen) {
+    if (!await fragen('Im Diktierfeld steht Text, der noch nicht übernommen wurde.\n\nTrotzdem speichern?', 'Ja, ohne Diktat speichern')) return;
+  }
+  for (const m of messungen) {
   }
   if (!$('zeit').value) return meldung('Bitte Datum und Uhrzeit angeben.');
   // Ohne Änderung von Hand gilt der Zeitpunkt des Speicherns
@@ -176,6 +183,7 @@ async function speichernAblauf() {
   const zweifel = [];
   for (const m of messungen) {
     for (const [k, v] of [['s', m.sys], ['d', m.dia], ['p', m.puls]]) {
+      if (v == null) continue;
       const [von, bis, name] = GRENZEN[k];
       if (v < von || v > bis) zweifel.push(`${m.nr}. Messung: ${name} ${v} ist ungewöhnlich.`);
     }
@@ -208,6 +216,50 @@ async function speichernAblauf() {
   else scrollTo(0, 0);
   if (war) zeige('liste');
   erinnerungPruefen();
+}
+
+/* ---------- Diktat ---------- */
+let diktatUebernommen = false;
+
+function markierungenLoeschen() {
+  document.querySelectorAll('.unklar').forEach(e => e.classList.remove('unklar'));
+}
+function diktatLeeren() {
+  $('diktat').value = ''; diktatUebernommen = false;
+  $('diktatErgebnis').hidden = true; $('diktatErgebnis').textContent = '';
+  markierungenLoeschen();
+}
+const zielFuer = feld => feld === 'zeit' ? $('zeit') : ZAHLEN.includes(feld) ? $(feld) : document.querySelector(`[data-feld="${feld}"]`);
+
+function diktatUebernehmen() {
+  const text = $('diktat').value.trim();
+  if (!text) return meldung('Das Diktierfeld ist leer.');
+  const { werte, hinweise, unklar } = Diktat.auswerten(text);
+  markierungenLoeschen();
+  const ersetzt = [];
+  for (const [k, v] of Object.entries(werte)) {
+    if (ZAHLEN.includes(k)) {
+      if ($(k).value && Number($(k).value) !== v) ersetzt.push(`${$(k).value} → ${v}`);
+      $(k).value = v;
+    } else {
+      if (k === 'tageszeit') tageszeitGewaehlt = true;
+      setzeWahl(k, String(v));
+    }
+  }
+  unklar.forEach(f => zielFuer(f)?.classList.add('unklar'));
+  diktatUebernommen = true;
+  const box = $('diktatErgebnis');
+  box.textContent = '';
+  const n = Object.keys(werte).length;
+  box.append(el('p', n ? `${n} Angaben übernommen. Bitte unten prüfen.` : 'Nichts erkannt. Bitte unten von Hand eintragen.'));
+  if (ersetzt.length) box.append(el('p', 'Ersetzt: ' + ersetzt.join(', ')));
+  if (hinweise.length) {
+    const ul = el('ul'); hinweise.forEach(h => ul.append(el('li', h)));
+    box.append(el('p', 'Bitte selbst prüfen (orange markiert):'), ul);
+  }
+  box.hidden = false;
+  $('diktat').blur();
+  anzeigenLive(); entwurfSpeichern();
 }
 
 /* ---------- Liste ---------- */
@@ -244,7 +296,7 @@ async function listeZeigen() {
     k.append(b1, b2); li.append(k); ul.append(li);
   }
 }
-const einzeln = e => e.messungen.map(x => `${x.sys}/${x.dia}, Puls ${x.puls}`).join('  |  ');
+const einzeln = e => e.messungen.map(x => `${x.sys}/${x.dia}, Puls ${x.puls ?? '–'}`).join('  |  ');
 
 /* ---------- Sicherung ---------- */
 function sicherungsInfo() {
@@ -358,6 +410,10 @@ $('zeit').addEventListener('input', () => {
   entwurfSpeichern();
 });
 $('form').addEventListener('submit', speichern);
+$('uebernehmen').onclick = diktatUebernehmen;
+$('diktat').addEventListener('input', () => diktatUebernommen = false);
+// Von Hand geändert oder angetippt: Markierung entfernen
+for (const art of ['input', 'click']) $('form').addEventListener(art, ev => ev.target.closest('.unklar')?.classList.remove('unklar'));
 $('abbrechen').onclick = async () => {
   if (lesen().length && !await fragen('Eingabe verwerfen? Gespeicherte Einträge bleiben erhalten.', 'Ja, verwerfen')) return;
   localStorage.removeItem(ENTWURF); formularLeeren(); scrollTo(0, 0); zeige('neu');
@@ -378,4 +434,5 @@ formularLeeren();
 entwurfLaden();
 zeige('neu');
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r =>
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && r.update().catch(() => {})));

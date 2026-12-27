@@ -30,6 +30,14 @@
     </div>
 
     <div class="karte">
+      <label for="diktat"><strong>Diktieren (freiwillig)</strong></label>
+      <p class="leise">Ins Feld tippen, dann das Mikrofon auf der Tastatur antippen und sprechen.</p>
+      <textarea id="diktat" rows="4" placeholder="z. B. 138 zu 88, Puls 72, zweite Messung 134 zu 85, Stress 3, vorher ein Kaffee, im Büro"></textarea>
+      <button type="button" id="uebernehmen" class="haupt breit">In die Felder übernehmen</button>
+      <div id="diktatErgebnis" role="status" hidden></div>
+    </div>
+
+    <div class="karte">
       <h2>1. Messung</h2>
       <div class="werte">
         <label>Oben<input class="zahl" id="s1" inputmode="numeric" maxlength="3"></label>
@@ -113,6 +121,7 @@
   <button type="button" id="frageJa" class="haupt breit"></button>
 </dialog>
 
+<script src="diktat.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
