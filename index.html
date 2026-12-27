@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14506e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blutdruck">
+<title>Blutdruck</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1 id="titel">Neue Messung</h1></header>
+<main>
+
+<section id="v-neu">
+  <p id="bearbeitenHinweis" class="info" hidden>Du bearbeitest einen gespeicherten Eintrag.</p>
+  <form id="form" autocomplete="off" novalidate>
+    <div class="karte">
+      <label>Datum und Uhrzeit <input type="datetime-local" id="zeit"></label>
+      <div class="wahl" data-feld="tageszeit">
+        <button type="button" data-w="frueh">früh</button><button type="button" data-w="mittags">mittags</button><button type="button" data-w="abends">abends</button>
+      </div>
+    </div>
+
+    <div class="karte">
+      <h2>1. Messung</h2>
+      <div class="werte">
+        <label>Oben<input class="zahl" id="s1" inputmode="numeric" maxlength="3"></label>
+        <label>Unten<input class="zahl" id="d1" inputmode="numeric" maxlength="3"></label>
+        <label>Puls<input class="zahl" id="p1" inputmode="numeric" maxlength="3"></label>
+      </div>
+      <h2>2. Messung</h2>
+      <div class="werte">
+        <label>Oben<input class="zahl" id="s2" inputmode="numeric" maxlength="3"></label>
+        <label>Unten<input class="zahl" id="d2" inputmode="numeric" maxlength="3"></label>
+        <label>Puls<input class="zahl" id="p2" inputmode="numeric" maxlength="3"></label>
+      </div>
+      <p id="mittel" class="mittel"></p>
+      <div id="warnung" class="warnung" role="alert" hidden></div>
+    </div>
+
+    <div class="karte">
+      <p class="leise">Alles Weitere ist freiwillig. Nochmal antippen hebt die Auswahl auf.</p>
+      <h2>Stress</h2>
+      <div class="wahl" data-feld="stress">
+        <button type="button" data-w="1">1</button><button type="button" data-w="2">2</button><button type="button" data-w="3">3</button><button type="button" data-w="4">4</button><button type="button" data-w="5">5</button>
+      </div>
+      <p class="leise">1 = entspannt, 5 = sehr gestresst</p>
+      <h2>In den 30 Minuten davor</h2>
+      <div id="faktoren"></div>
+      <h2>Ort</h2>
+      <div class="wahl" data-feld="ort">
+        <button type="button" data-w="zuhause">Zuhause</button><button type="button" data-w="buero">Büro</button><button type="button" data-w="unterwegs">unterwegs</button>
+      </div>
+      <h2>5 Minuten Ruhe davor</h2>
+      <div class="wahl" data-feld="ruhe">
+        <button type="button" data-w="ja">Ja</button><button type="button" data-w="nein">Nein</button>
+      </div>
+    </div>
+    <button type="button" id="abbrechen" class="zweit breit">Eingabe verwerfen</button>
+    <div class="speicherleiste">
+      <p id="meldung" role="status"></p>
+      <button type="submit" id="speichern" class="haupt">Speichern</button>
+    </div>
+  </form>
+</section>
+
+<section id="v-liste" hidden>
+  <ul id="liste"></ul>
+</section>
+
+<section id="v-sicherung" hidden>
+  <div class="karte">
+    <h2>Sicherung erstellen</h2>
+    <p>Speichert alle Einträge in eine Datei. Lege sie in der App „Dateien“ ab.</p>
+    <p id="letzteSicherung" class="leise"></p>
+    <button type="button" id="sichern" class="haupt breit">Sicherung erstellen</button>
+  </div>
+  <div class="karte">
+    <h2>Wiederherstellen</h2>
+    <p>Holt Einträge aus einer Sicherungsdatei zurück. Vorhandene Einträge werden nicht gelöscht.</p>
+    <label class="knopf zweit breit">Datei auswählen<input type="file" id="datei" accept=".json,application/json" hidden></label>
+    <p id="wiederMeldung" role="status"></p>
+  </div>
+  <div class="karte leise">
+    <p>Alle Daten liegen nur auf diesem Gerät. Die App stellt keine Diagnosen und empfiehlt keine Medikamente.</p>
+    <p>Version <span id="version"></span></p>
+  </div>
+</section>
+</main>
+
+<div id="erinnerung" class="erinnerung" hidden>
+  <span>Deine letzte Sicherung ist älter als eine Woche oder fehlt.</span>
+  <button type="button" id="zurSicherung">Sichern</button>
+</div>
+
+<nav>
+  <button type="button" data-v="neu">Messen</button>
+  <button type="button" data-v="liste">Einträge</button>
+  <button type="button" data-v="sicherung">Sicherung</button>
+</nav>
+
+<dialog id="frage">
+  <p id="frageText"></p>
+  <button type="button" id="frageNein" class="zweit breit">Zurück und prüfen</button>
+  <button type="button" id="frageJa" class="haupt breit"></button>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
