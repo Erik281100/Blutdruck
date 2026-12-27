@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '2.0 (Schritt 2)';
+const VERSION = '2.1 (Schritt 2)';
 // Regel für Updates: Datenbankname und Speicher nie umbenennen oder löschen, nur ergänzen.
 const DB_NAME = 'blutdruck-app';
 const DB_VERSION = 1;
@@ -220,12 +220,14 @@ async function speichernAblauf() {
 
 /* ---------- Diktat ---------- */
 let diktatUebernommen = false;
+let autoNein = new Set();   // beim Diktat auf Nein gesetzt, weil nicht erwähnt
+const JA_NEIN = [...FAKTOREN, ['ruhe', '5 Minuten Ruhe']];
 
 function markierungenLoeschen() {
   document.querySelectorAll('.unklar').forEach(e => e.classList.remove('unklar'));
 }
 function diktatLeeren() {
-  $('diktat').value = ''; diktatUebernommen = false;
+  $('diktat').value = ''; diktatUebernommen = false; autoNein.clear();
   $('diktatErgebnis').hidden = true; $('diktatErgebnis').textContent = '';
   markierungenLoeschen();
 }
@@ -244,7 +246,16 @@ function diktatUebernehmen() {
     } else {
       if (k === 'tageszeit') tageszeitGewaehlt = true;
       setzeWahl(k, String(v));
+      autoNein.delete(k);
     }
+  }
+  // Nicht erwähnt heißt Nein (Wunsch vom 27.12.2026). Unklares bleibt leer.
+  const ergaenzt = [];
+  if (Object.keys(werte).length) for (const [k, name] of JA_NEIN) {
+    if (k in werte) continue;
+    if (unklar.includes(k)) { if (autoNein.delete(k)) setzeWahl(k, null); continue; }
+    if (wahl[k] == null) { setzeWahl(k, 'nein'); autoNein.add(k); }
+    if (autoNein.has(k)) ergaenzt.push(name);
   }
   unklar.forEach(f => zielFuer(f)?.classList.add('unklar'));
   diktatUebernommen = true;
@@ -252,6 +263,7 @@ function diktatUebernehmen() {
   box.textContent = '';
   const n = Object.keys(werte).length;
   box.append(el('p', n ? `${n} Angaben übernommen. Bitte unten prüfen.` : 'Nichts erkannt. Bitte unten von Hand eintragen.'));
+  if (ergaenzt.length) box.append(el('p', 'Nicht erwähnt, daher „Nein“: ' + ergaenzt.join(', ')));
   if (ersetzt.length) box.append(el('p', 'Ersetzt: ' + ersetzt.join(', ')));
   if (hinweise.length) {
     const ul = el('ul'); hinweise.forEach(h => ul.append(el('li', h)));
@@ -386,6 +398,7 @@ for (const [k, name] of FAKTOREN) {
 document.querySelectorAll('[data-feld]').forEach(gruppe => gruppe.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   const feld = gruppe.dataset.feld;
+  autoNein.delete(feld);
   if (feld === 'tageszeit') { tageszeitGewaehlt = true; setzeWahl(feld, b.dataset.w); }
   else setzeWahl(feld, String(wahl[feld]) === b.dataset.w ? null : b.dataset.w);
   entwurfSpeichern();
