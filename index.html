@@ -96,6 +96,15 @@
   <ul id="werteListe"></ul>
 </section>
 
+<section id="v-auswertung" hidden>
+  <div class="karte">
+    <div class="wahl">
+      <button type="button" data-zeitraum="30">30 Tage</button><button type="button" data-zeitraum="90">90 Tage</button><button type="button" data-zeitraum="0">Alles</button>
+    </div>
+  </div>
+  <div id="auswertung"></div>
+</section>
+
 <section id="v-liste" hidden>
   <ul id="liste"></ul>
 </section>
@@ -129,6 +138,7 @@
   <button type="button" data-v="neu">Messen</button>
   <button type="button" data-v="werte">Tag/Woche</button>
   <button type="button" data-v="liste">Einträge</button>
+  <button type="button" data-v="auswertung">Auswertung</button>
   <button type="button" data-v="sicherung">Sicherung</button>
 </nav>
 
@@ -141,5 +151,6 @@
 <script src="diktat.js"></script>
 <script src="app.js"></script>
 <script src="werte.js"></script>
+<script src="auswertung.js"></script>
 </body>
 </html>

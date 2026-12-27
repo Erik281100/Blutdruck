@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '3.0 (Schritt 3)';
+const VERSION = '4.0 (Schritt 4)';
 // Regel für Updates: Datenbankname und Speicher nie umbenennen oder löschen, nur ergänzen.
 const DB_NAME = 'blutdruck-app';
 const DB_VERSION = 2;
@@ -385,13 +385,14 @@ async function wiederherstellen(ev) {
 }
 
 /* ---------- Ansichten ---------- */
-const TITEL = { neu: 'Neue Messung', werte: 'Tag und Woche', liste: 'Einträge', sicherung: 'Sicherung' };
+const TITEL = { neu: 'Neue Messung', werte: 'Tag und Woche', auswertung: 'Auswertung', liste: 'Einträge', sicherung: 'Sicherung' };
 function zeige(v) {
   for (const n of Object.keys(TITEL)) $('v-' + n).hidden = n !== v;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   $('titel').textContent = v === 'neu' && bearbeiten ? 'Eintrag bearbeiten' : TITEL[v];
   if (v === 'liste') listeZeigen();
   if (v === 'werte') Werte.zeigen();
+  if (v === 'auswertung') Auswertung.zeigen();
   if (v === 'sicherung') { sicherungsInfo(); sicherungVorbereiten(); $('wiederMeldung').textContent = ''; }
   scrollTo(0, 0);
   erinnerungPruefen();

@@ -14,7 +14,7 @@ const Werte = (() => {
       { k: 'bewegung', t: 'Bewegung', wahl: [['keine','keine'],['wenig','unter 30 Min.'],['viel','30 Min. +']] },
       { k: 'arbeitsstunden', t: 'Arbeitsstunden', zahl: [0, 18] },
       { k: 'belastung', t: 'Belastung (1 = leicht, 5 = sehr hoch)', wahl: EINS_BIS_5 },
-      { k: 'medikamente', t: 'Medikamente heute (mehrere möglich)', mehr: ['Dauermedikamente','Schmerzmittel','Nasenspray'] },
+      { k: 'medikamente', t: 'Medikamente heute (mehrere möglich)', ausschliesslich: 'keine', mehr: ['keine','Dauermedikamente','Schmerzmittel','Nasenspray'] },
       { k: 'medikamenteText', t: 'Weitere Medikamente', text: 1 },
       { k: 'beschwerden', t: 'Beschwerden (mehrere möglich)', mehr: ['Kopfschmerz','Schwindel','Herzklopfen','Müdigkeit','Nasenbluten','Brustschmerz','Atemnot','Sehstörung','Lähmung'] },
       { k: 'beschwerdenText', t: 'Weitere Beschwerden', text: 1 },
@@ -82,8 +82,10 @@ const Werte = (() => {
         b.onclick = () => {
           if (f.mehr) {
             const alt = daten[f.k] || [];
-            setzen(f.k, alt.includes(w) ? alt.filter(x => x !== w) : [...alt, w]);
-            b.setAttribute('aria-pressed', String(an()));
+            const solo = f.ausschliesslich;
+            const neu = alt.includes(w) ? alt.filter(x => x !== w) : w === solo ? [w] : [...alt.filter(x => x !== solo), w];
+            setzen(f.k, neu);
+            [...reihe.children].forEach((c, i) => c.setAttribute('aria-pressed', String(!!daten[f.k]?.includes(liste[i][0]))));
           } else {
             setzen(f.k, an() ? null : w);
             [...reihe.children].forEach((c, i) => c.setAttribute('aria-pressed', String(daten[f.k] === liste[i][0])));
